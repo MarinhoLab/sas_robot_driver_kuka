@@ -25,10 +25,9 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sas_robot_driver/sas_robot_driver_ros.hpp>
 #include <sas_common/sas_common.hpp>
+#include <sas_core/eigen3_std_conversions.hpp>
 #include "sas_robot_driver_kuka/sas_robot_driver_kuka.hpp"
 #include <dqrobotics/utils/DQ_Math.h>
-
-#include "sas_robot_driver_kuka_constants.hpp"
 
 /*********************************************
  * SIGNAL HANDLER
@@ -61,8 +60,8 @@ int main(int argc, char** argv)
         std::vector<double> joint_limits_max;
         sas::get_ros_parameter(node, "joint_limits_min", joint_limits_min);
         sas::get_ros_parameter(node, "joint_limits_max", joint_limits_max);
-        configuration.joint_limits = {deg2rad(sas::kuka_r820_constants::joint_limits_min_deg_eigen),
-                                      deg2rad(sas::kuka_r820_constants::joint_limits_max_deg_eigen)};
+        configuration.joint_limits = {deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_min)),
+                                      deg2rad(sas::std_vector_double_to_vectorxd(joint_limits_max))};
 
         sas::RobotDriverROSConfiguration robot_driver_ros_configuration;
         sas::get_ros_parameter(node, "thread_sampling_time_sec",
