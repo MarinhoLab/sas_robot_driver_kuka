@@ -17,7 +17,7 @@ import com.kuka.roboticsAPI.motionModel.IMotionContainer;
 import com.kuka.roboticsAPI.motionModel.PositionHold;
 import com.kuka.roboticsAPI.motionModel.controlModeModel.PositionControlMode;
 
-public class MM_FRI_RobotApp extends RoboticsAPIApplication
+public class MM_FRI_RobotApp2 extends RoboticsAPIApplication
 {
     private static final int FRI_SEND_PERIOD_MS = 1;
     private static final int FRI_RECEIVE_MULTIPLIER = 1;
@@ -237,8 +237,8 @@ public class MM_FRI_RobotApp extends RoboticsAPIApplication
 
     public static void main(final String[] args)
     {
-        MM_FRI_RobotApp app =
-                new MM_FRI_RobotApp();
+        MM_FRI_RobotApp2 app =
+                new MM_FRI_RobotApp2();
 
         app.runApplication();
     }
