@@ -47,7 +47,7 @@ RobotDriverKuka::RobotDriverKuka(const RobotDriverKukaConfiguration& configurati
     joint_limits_ = configuration.joint_limits;
 }
 
-RobotDriverKuka::~RobotDriverKuka() {}
+RobotDriverKuka::~RobotDriverKuka() = default;
 
 Eigen::VectorXd RobotDriverKuka::get_joint_positions()
 {
@@ -70,8 +70,8 @@ void RobotDriverKuka::connect()
     fri_thread_ = std::thread(communication_thread_loop, impl_->trafo_client_, shutdown_signaler_, &connection_state);
 
     //Set the communication thread to be realtime with SCHED_FIFO.
-    sched_param sch;
-    int policy;
+    sched_param sch{};
+    int policy = 0;
     pthread_getschedparam(fri_thread_.native_handle(), &policy, &sch);
     sch.sched_priority = 20;
     if (pthread_setschedparam(fri_thread_.native_handle(), SCHED_FIFO, &sch))

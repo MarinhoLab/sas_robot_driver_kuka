@@ -68,10 +68,11 @@ cost of any service and repair.
 #include "friLBRState.h"
 #include <sas_core/eigen3_std_conversions.hpp>
 
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace KUKA::FRI;
 constexpr bool VERBOSE = false;
 
-LBRJointCommandOverlayClient::~LBRJointCommandOverlayClient() {}
+LBRJointCommandOverlayClient::~LBRJointCommandOverlayClient() = default;
 
 void LBRJointCommandOverlayClient::onStateChange(ESessionState oldState, ESessionState newState)
 {
@@ -94,13 +95,13 @@ void LBRJointCommandOverlayClient::onStateChange(ESessionState oldState, ESessio
 
 Eigen::VectorXd LBRJointCommandOverlayClient::get_measured_joint_values() const
 {
-    std::lock_guard<std::mutex> lock(mutex_measured_joint_values_);
+    const std::lock_guard<std::mutex> lock(mutex_measured_joint_values_);
     return sas::std_vector_double_to_vectorxd(measured_joint_values_);
 }
 
 Eigen::VectorXd LBRJointCommandOverlayClient::get_measured_joint_torques() const
 {
-    std::lock_guard<std::mutex> lock(mutex_measured_joint_torques_);
+    const std::lock_guard<std::mutex> lock(mutex_measured_joint_torques_);
     return sas::std_vector_double_to_vectorxd(measured_joint_torques_);
 }
 
@@ -109,7 +110,7 @@ void LBRJointCommandOverlayClient::set_target_joint_values(const Eigen::VectorXd
     if (q.size() != 7)
         throw std::runtime_error("Wrong vector size in set_target_joint_values");
 
-    std::lock_guard<std::mutex> lock(mutex_target_joint_values_);
+    const std::lock_guard<std::mutex> lock(mutex_target_joint_values_);
     target_joint_values_ = sas::vectorxd_to_std_vector_double(q);
 }
 
@@ -127,7 +128,7 @@ void LBRJointCommandOverlayClient::command()
     memcpy(joint_position_array, robotState().getMeasuredJointPosition(), LBRState::NUMBER_OF_JOINTS * sizeof(double));
 
     {  // Measured joint values mutex scope
-        std::lock_guard lock(mutex_measured_joint_values_);
+        const std::lock_guard lock(mutex_measured_joint_values_);
         measured_joint_values_ =
             std::vector<double>(joint_position_array, joint_position_array + LBRState::NUMBER_OF_JOINTS);
     }
@@ -143,17 +144,17 @@ void LBRJointCommandOverlayClient::command()
     // The external torque information is only valid if it's properly configured in the system, which is not the case now.
     // KUKA_SunriseOS_111_SI_en.pdf, page 371
     {  // Measured joint torques mutex scope
-        std::lock_guard lock(mutex_measured_joint_torques_);
+        const std::lock_guard lock(mutex_measured_joint_torques_);
         measured_joint_torques_ =
             std::vector<double>(measured_torque_array, measured_torque_array + LBRState::NUMBER_OF_JOINTS);
     }
 
     {  // Target joint values mutex scope
-        std::unique_lock<std::mutex> lock(mutex_target_joint_values_, std::try_to_lock);
+        const std::unique_lock<std::mutex> lock(mutex_target_joint_values_, std::try_to_lock);
         if (lock.owns_lock())
         {
             // Initialize target joint values if they are empty
-            if (target_joint_values_.size() == 0)
+            if (target_joint_values_.empty())
             {
                 double ipo_joint_positions[LBRState::NUMBER_OF_JOINTS];
                 memcpy(ipo_joint_positions, robotState().getIpoJointPosition(),
@@ -172,7 +173,7 @@ void LBRJointCommandOverlayClient::command()
                 previous_target_joint_values_ = target_joint_values_;
             }
         }
-        if (previous_target_joint_values_.size() == 0)
+        if (previous_target_joint_values_.empty())
         {
             double ipo_joint_positions[LBRState::NUMBER_OF_JOINTS];
             memcpy(ipo_joint_positions, robotState().getIpoJointPosition(),
@@ -180,7 +181,7 @@ void LBRJointCommandOverlayClient::command()
             previous_target_joint_values_ =
                 std::vector<double>(ipo_joint_positions, ipo_joint_positions + LBRState::NUMBER_OF_JOINTS);
         }
-        robotCommand().setJointPosition(&previous_target_joint_values_[0]);
+        robotCommand().setJointPosition(previous_target_joint_values_.data());
     }
 
     if (VERBOSE)

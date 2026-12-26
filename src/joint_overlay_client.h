@@ -60,8 +60,8 @@ cost of any service and repair.
 \file
 \version {1.16}
 */
-#ifndef _KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
-#define _KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
+#ifndef KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
+#define KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
 
 #include "friLBRClient.h"
 #include <atomic>
@@ -80,7 +80,7 @@ class LBRJointCommandOverlayClient : public KUKA::FRI::LBRClient
 public:
     LBRJointCommandOverlayClient() = default;
 
-    ~LBRJointCommandOverlayClient();
+    ~LBRJointCommandOverlayClient() override;
 
     /**
     * \brief Callback for FRI state changes.
@@ -88,12 +88,12 @@ public:
     * @param oldState
     * @param newState
     */
-    virtual void onStateChange(KUKA::FRI::ESessionState oldState, KUKA::FRI::ESessionState newState);
+    void onStateChange(KUKA::FRI::ESessionState oldState, KUKA::FRI::ESessionState newState) override;
 
     /**
     * \brief Callback for the FRI state 'Commanding Active'.
     */
-    virtual void command();
+    void command() override;
 
     Eigen::VectorXd get_measured_joint_values() const;
     Eigen::VectorXd get_measured_joint_torques() const;
@@ -102,7 +102,7 @@ public:
     void set_target_joint_values(const Eigen::VectorXd& q);
 
 private:
-    double _offset;  //!< offset for current interpolation step
+    double _offset{};  //!< offset for current interpolation step
     std::vector<double> measured_joint_values_;
     mutable std::mutex mutex_measured_joint_values_;
 
@@ -114,8 +114,8 @@ private:
     mutable std::mutex mutex_measured_joint_torques_;
 };
 
-int communication_thread_loop(std::shared_ptr<LBRJointCommandOverlayClient> trafo_client,
-                              std::shared_ptr<marinholab::sas::core::ShutdownSignaler> shutdown_signaler,
+int communication_thread_loop(const std::shared_ptr<LBRJointCommandOverlayClient>& trafo_client,
+                              const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler,
                               std::atomic_bool* connection_established);
 
-#endif  // _KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
+#endif  // KUKA_FRI_LBR_JOINT_COMMAND_OVERLAY_CLIENT_H
