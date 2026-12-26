@@ -44,6 +44,12 @@ target_include_directories(${PROJECT_NAME}
     PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/>
+    )
+
+# KUKA's own code. SYSTEM: its warnings are not ours to fix. BEFORE: use this
+# copy, also when another one is installed.
+target_include_directories(${PROJECT_NAME}
+    SYSTEM BEFORE PRIVATE
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/kuka>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/kuka/base>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src/kuka/include>

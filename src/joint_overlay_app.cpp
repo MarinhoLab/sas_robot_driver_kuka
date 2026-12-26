@@ -72,6 +72,7 @@ cost of any service and repair.
 #include "friClientApplication.h"
 
 constexpr int DEFAULT_PORTID = 30200;  //Original Kuka code had a define
+// NOLINTNEXTLINE(google-build-using-namespace)
 using namespace KUKA::FRI;
 
 /**
@@ -82,16 +83,16 @@ using namespace KUKA::FRI;
  * @param shutdown_signaler
  * @return
  */
-int communication_thread_loop(std::shared_ptr<LBRJointCommandOverlayClient> trafo_client,
-                              std::shared_ptr<marinholab::sas::core::ShutdownSignaler> shutdown_signaler,
+int communication_thread_loop(const std::shared_ptr<LBRJointCommandOverlayClient>& trafo_client,
+                              const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler,
                               std::atomic_bool* connection_established)
 {
-    char* hostname = NULL;
-    int port = DEFAULT_PORTID;
+    char* hostname = nullptr;
+    const int port = DEFAULT_PORTID;
 
     //Configuration
     UdpConnection connection(1000);
-    ClientApplication app(connection, *trafo_client.get());
+    ClientApplication app(connection, *trafo_client);
     if (!app.connect(port, hostname))
     {
         std::cout << "Unable to connect to KUKA Sunrise controller" << std::endl;

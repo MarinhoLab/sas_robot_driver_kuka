@@ -52,7 +52,7 @@ private:
 public:
     RobotDriverKuka(const RobotDriverKuka&) = delete;
     RobotDriverKuka() = delete;
-    ~RobotDriverKuka();
+    ~RobotDriverKuka() override;
 
     RobotDriverKuka(const RobotDriverKukaConfiguration& configuration,
                     const std::shared_ptr<marinholab::sas::core::ShutdownSignaler>& shutdown_signaler);
